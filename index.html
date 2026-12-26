@@ -43,16 +43,25 @@
   table { width:100%; border-collapse:collapse; font-size:15px; } td, th { text-align:left; padding:7px 4px; border-top:1px solid #e6ebf4; } th { color:var(--mut); font-size:13px; border:0; }
   .stock { display:flex; align-items:center; gap:10px; margin:8px 0; } .stock .e { font-size:26px; width:36px; text-align:center; } .stock label { flex:1; } .stock input { width:90px; text-align:center; }
   .low { color:var(--bad); font-weight:800; }
+  .stockitem { border-top:1px solid #e6ebf4; padding:10px 0; } .stockitem .sh { margin-bottom:6px; }
+  .sgrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; } .sgrid label { display:flex; flex-direction:column; align-items:center; gap:4px; background:#eef2f8; border-radius:12px; padding:8px 6px; font-size:14px; text-align:center; } .sgrid input { width:70px; font-size:16px; padding:6px; text-align:center; }
+  .give .cnt { font-size:18px; margin-top:4px; }
   .give { display:flex; align-items:center; gap:14px; background:#eef2f8; border-radius:14px; padding:12px 14px; margin:12px 0 8px; } .give .e { font-size:54px; line-height:1; } .give .gl { color:var(--mut); font-size:14px; font-weight:700; text-transform:uppercase; letter-spacing:1px; } .give .gn { font-size:30px; font-weight:900; }
   .tkbox { border:2px dashed #cfd8ea; border-radius:12px; padding:10px 12px; } .tkline { display:flex; justify-content:space-between; gap:8px; padding:4px 0; font-size:15px; border-top:1px solid #eef2f8; } .tkline:first-of-type { border-top:0; }
   .mut { color:var(--mut); font-size:14px; }
+  select { font-size:17px; padding:12px; border:2px solid #cfd8ea; border-radius:12px; width:100%; font-family:inherit; background:#fff; color:var(--ink); }
   .big-note { text-align:center; padding:20px 10px; color:var(--mut); }
   #toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:#16233a; color:#fff; padding:12px 18px; border-radius:24px; font-weight:700; display:none; z-index:9; max-width:90vw; text-align:center; }
 </style>
 </head>
 <body>
-<header><div class="logo">🎟️</div><div><h1>Stall scanner<small>World Exploring Guildford rewards</small></h1></div></header>
+<header><div class="logo">🎟️</div><div><h1>Stall scanner<small id="hdrEv">World Exploring Guildford rewards</small></h1></div></header>
 <main>
+  <div class="card" id="evCard">
+    <h2>Which event is this stall for?</h2>
+    <select id="evSel"></select>
+    <p class="mut" id="evNote" style="margin:8px 0 0"></p>
+  </div>
   <div class="card">
     <h2>Scan a player's QR code</h2>
     <div class="row">
@@ -61,7 +70,7 @@
     </div>
     <div id="camBox"><video id="cam" playsinline muted></video><div class="frame"></div></div>
     <div id="camMsg"></div>
-    <div class="row" style="margin-top:12px"><input type="text" id="tCode" placeholder="…or type / paste the code (starts WEG2:)" autocomplete="off" autocapitalize="characters" style="flex:1 1 200px"><button class="alt" id="bCheck">Check</button></div>
+    <div class="row" style="margin-top:12px"><input type="text" id="tCode" placeholder="…or type / paste the code (starts WEG3:)" autocomplete="off" autocapitalize="characters" style="flex:1 1 200px"><button class="alt" id="bCheck">Check</button></div>
   </div>
 
   <div id="result"></div>
@@ -69,7 +78,7 @@
   <div class="card">
     <h2>Stock left on the stall</h2>
     <div id="stock"></div>
-    <p class="mut">Type the number you have set out. It goes down by one each time you hand something over.</p>
+    <p class="mut">Type the number you have set out of each country version. It goes down by one each time you hand that version over.</p>
   </div>
 
   <div class="card">
@@ -78,7 +87,7 @@
     <div class="row" style="margin-top:12px">
       <button class="alt small" id="bExport">💾 Save backup</button>
       <label class="btn alt small" for="fImport">📂 Load backup</label><input type="file" id="fImport" accept=".json,application/json" hidden>
-      <button class="alt small" id="bReset">🗑️ Clear everything</button>
+      <button class="alt small" id="bReset">🗑️ Clear this event</button>
     </div>
     <p class="mut">This list, and every token it has taken, lives on <b>this phone's browser</b>. Use the same phone all day, and save a backup at the end. A copied QR code is refused because its tokens were already taken.</p>
   </div>
@@ -10189,7 +10198,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 });</script>
 <script>
 // ===== Token + QR-code rules: shared by the game and the stall scanner. Config is injected at build time. =====
-const REWARDS = {"secret": "357e0dd51c9f2656", "event": {"name": "Young Business Showcase", "place": "Guildford High Street", "date": "2027-03-20", "dateText": "Saturday 20 March 2027", "shortDate": "Sat 20 March 2027", "opens": "09:30", "closes": "15:00", "timesText": "9:30am - 3pm"}, "items": [{"id": 0, "emoji": "🧢", "name": "1 ODH Hat", "price": 1, "stock": 15}, {"id": 1, "emoji": "👕", "name": "T-shirt", "price": 2, "stock": 10}, {"id": 2, "emoji": "🧥", "name": "Hoodie", "price": 2.5, "stock": 5}, {"id": 3, "emoji": "🧶", "name": "Sweater", "price": 2.5, "stock": 5}], "tokens": [{"key": "duck", "emoji": "🦆", "name": "Duck Hunter", "how": "Find all 20 rubber ducks", "tokens": 1}, {"key": "food", "emoji": "🍔", "name": "Food Taster", "how": "Try all 21 foods", "tokens": 1}, {"key": "ring", "emoji": "⭐", "name": "Explorer Master", "how": "Find all 22 Explorer points", "tokens": 1}, {"key": "school", "emoji": "🎓", "name": "School Scholar", "how": "Visit all 11 schools", "tokens": 1}, {"key": "r1", "emoji": "🏃", "name": "Fun Runner", "how": "Finish the 1 km Fun Run", "tokens": 0.5}, {"key": "r2", "emoji": "💨", "name": "2 km Runner", "how": "Finish the 2 km Run", "tokens": 0.5}, {"key": "r5", "emoji": "🏆", "name": "5 km Champion", "how": "Finish the 5 km Challenge", "tokens": 1}]};
+const REWARDS = {"events": [{"id": "E1", "key": "db4a5e9d3a537f24", "name": "Young Business Showcase", "place": "Guildford High Street", "date": "2027-03-20", "dateText": "Saturday 20 March 2027", "shortDate": "Sat 20 March 2027", "opens": "09:30", "closes": "15:00", "timesText": "9:30am - 3pm"}], "slots": [2, 2, 2, 2, 2, 1, 1, 1], "capUnits": 12, "items": [{"id": 0, "emoji": "🧢", "name": "1 ODH Hat", "price": 1, "stock": 5}, {"id": 1, "emoji": "👕", "name": "T-shirt", "price": 2, "stock": 3}, {"id": 2, "emoji": "🧥", "name": "Hoodie", "price": 2.5, "stock": 2}, {"id": 3, "emoji": "🧶", "name": "Sweater", "price": 2.5, "stock": 2}], "difficulty": {"lap": 4, "jump": 15, "knock": 40, "quiz": 6, "halfScale": 0.6, "ramp": 0.2, "cooldownSec": 150, "knockDecay": 2.5, "quizLockSec": 60}, "countries": [{"code": "IT", "name": "Italy", "adj": "Italian", "local": "ITALIA", "stripes": ["#009246", "#ffffff", "#ce2b37"], "dir": "v", "base": "#f3efe6", "ink": "#14264a"}, {"code": "FR", "name": "France", "adj": "French", "local": "FRANCE", "stripes": ["#0055a4", "#ffffff", "#ef4135"], "dir": "v", "base": "#17337d", "ink": "#ffffff"}, {"code": "ES", "name": "Spain", "adj": "Spanish", "local": "ESPAÑA", "stripes": ["#aa151b", "#f1bf00", "#aa151b"], "dir": "h", "ratio": [1, 2, 1], "base": "#b3141b", "ink": "#ffffff"}, {"code": "DE", "name": "Germany", "adj": "German", "local": "DEUTSCHLAND", "stripes": ["#000000", "#dd0000", "#ffce00"], "dir": "h", "base": "#1c1c1f", "ink": "#ffffff"}]};
 function sha256hex(msg) {
   const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
   const b = []; for (let i = 0; i < msg.length; i++) { const c = msg.charCodeAt(i); if (c < 128) b.push(c); else if (c < 2048) b.push(192 | c >> 6, 128 | c & 63); else b.push(224 | c >> 12, 128 | c >> 6 & 63, 128 | c & 63); }
@@ -10211,40 +10220,58 @@ function sha256hex(msg) {
   }
   return h.map(x => ("00000000" + x.toString(16)).slice(-8)).join("");
 }
-function rwSign(body) { return sha256hex(REWARDS.secret + "|" + body).slice(0, 10).toUpperCase(); }
+// ---- events: every real-life stall event has its OWN key, so codes from one event never work at another ----
+// The game and the scanner pick the event by date: the first event that hasn't finished yet is the "active" one.
+function rwEventById(id) { return REWARDS.events.find(e => e.id === id) || null; }
+function rwDayStart(ev) { const p = ev.date.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+function rwDayEnd(ev) { const p = ev.date.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2] + 1); }
+function rwActiveEvent(now) { const n = now || new Date(); return REWARDS.events.find(e => n < rwDayEnd(e)) || null; }
+function rwLastEvent() { return REWARDS.events[REWARDS.events.length - 1]; }
+function rwSign(ev, body) { return sha256hex(ev.key + "|" + body).slice(0, 10).toUpperCase(); }
 
 // ---- tokens ----
-// Every token is made of "units" (halves): a whole token = 2 units, a half token = 1 unit.
-// Each unit has its own id (6-character token serial + 1 or 2) that belongs to ONE player and ONE task,
-// so no two tokens anywhere share a barcode, and the stall scanner can remember each one it has taken.
+// The world holds one token pickup per "slot" (slots[s] = 2 for a whole token, 1 for a half token). Taking a pickup makes the NEXT one
+// for that slot appear somewhere else, so the same number is always out there. Every pickup (slot s, generation g) has its own serial,
+// worked out from the event key + the player id, and each token is made of "units" (halves): serial+1, serial+2.
+// So no two tokens anywhere share a barcode, and the scanner can tell exactly which tokens belong to which player and event.
 function rwHalves(x) { return Math.round(x * 2); }
-function rwSerial(pid, key) { return sha256hex(REWARDS.secret + "|tok|" + pid + "|" + key).slice(0, 6).toUpperCase(); }
-// every unit this player could ever own: [{ unit, serial, key, task, k }]
-function rwUnits(pid) {
+function rwSerial(ev, pid, s, g) { return sha256hex(ev.key + "|tok|" + pid + "|" + s + "|" + g).slice(0, 6).toUpperCase(); }
+// Every token has a COUNTRY. The country of slot s is fixed for a player in an event (so a replacement token keeps the same country and the
+// mix out in the world never changes). The clothes you get match the country of the token you hand in.
+function rwCountry(code) { return REWARDS.countries.find(c => c.code === code) || null; }
+function rwSlotCountry(ev, pid, s) { return REWARDS.countries[(parseInt(sha256hex(ev.key + "|cc|" + pid).slice(0, 8), 16) + s) % REWARDS.countries.length]; }
+const RW_UCACHE = {};
+// every unit this player could ever own in this event: [{ unit, serial, s, g, k, n, cc }]
+function rwUnits(ev, pid) {
+  const ck = ev.id + "|" + pid; if (RW_UCACHE[ck]) return RW_UCACHE[ck];
   const out = [];
-  REWARDS.tokens.forEach(t => { const s = rwSerial(pid, t.key), n = rwHalves(t.tokens); for (let k = 1; k <= n; k++) out.push({ unit: s + k, serial: s, key: t.key, task: t, k: k }); });
-  return out;
+  REWARDS.slots.forEach((n, s) => { const cc = rwSlotCountry(ev, pid, s).code; for (let g = 0; g <= REWARDS.capUnits; g++) { const ser = rwSerial(ev, pid, s, g); for (let k = 1; k <= n; k++) out.push({ unit: ser + k, serial: ser, s: s, g: g, k: k, n: n, cc: cc }); } });
+  return (RW_UCACHE[ck] = out);
 }
 function rwFmt(units) { return String(units / 2); }          // 5 -> "2.5"
 function rwPriceUnits(item) { return rwHalves(item.price); }
-function rwMakeCode(pid, itemId, units) {
-  const body = "WEG2:" + pid + ":" + itemId + ":" + units.join(".");
-  return body + ":" + rwSign(body);
+function rwMakeCode(ev, pid, itemId, cc, units) {
+  const body = "WEG3:" + ev.id + ":" + pid + ":" + itemId + ":" + cc + ":" + units.join(".");
+  return body + ":" + rwSign(ev, body);
 }
-// returns { ok, why, pid, item, units:[{unit,serial,key,task,k}], sig, body } - never throws
+// returns { ok, why, ev, pid, item, country, units:[{unit,serial,s,g,k,n,cc}], sig, body } - never throws
 function rwParse(text) {
   try {
     const raw = String(text || "").trim();
-    if (/^WEG1:/i.test(raw)) return { ok: false, why: "This is an old coins-version code. It isn't accepted any more." };
+    if (/^WEG[12]:/i.test(raw)) return { ok: false, why: "This is a code from an older version of the game. It isn't accepted any more." };
     const parts = raw.split(":");
-    if (parts.length !== 5 || parts[0] !== "WEG2") return { ok: false, why: "This isn't a World Exploring Guildford code." };
-    const body = parts.slice(0, 4).join(":");
-    if (rwSign(body) !== parts[4].toUpperCase()) return { ok: false, why: "The code's security check failed. It may be fake or damaged." };
-    const pid = parts[1], item = REWARDS.items.find(i => String(i.id) === parts[2]);
+    if (parts.length !== 7 || parts[0] !== "WEG3") return { ok: false, why: "This isn't a World Exploring Guildford code." };
+    const ev = rwEventById(parts[1]);
+    if (!ev) return { ok: false, why: "This code is from an event this scanner doesn't know about (" + parts[1].slice(0, 12) + "). It may be fake." };
+    const body = parts.slice(0, 6).join(":");
+    if (rwSign(ev, body) !== parts[6].toUpperCase()) return { ok: false, why: "The code's security check failed. It may be fake or damaged." };
+    const pid = parts[2], item = REWARDS.items.find(i => String(i.id) === parts[3]);
     if (!/^[A-Z2-9]{6}$/.test(pid)) return { ok: false, why: "The player code looks wrong." };
     if (!item) return { ok: false, why: "That clothes item doesn't exist." };
-    const all = rwUnits(pid), seen = {}, units = [];
-    const ids = parts[3] ? parts[3].split(".") : [];
+    const country = rwCountry(parts[4]);
+    if (!country) return { ok: false, why: "That country version doesn't exist." };
+    const all = rwUnits(ev, pid), seen = {}, units = [];
+    const ids = parts[5] ? parts[5].split(".") : [];
     for (const id of ids) {
       const u = all.find(x => x.unit === id);
       if (!u) return { ok: false, why: "One of the tokens in this code is not a real token for this player." };
@@ -10252,34 +10279,77 @@ function rwParse(text) {
       seen[id] = 1; units.push(u);
     }
     if (units.length < rwPriceUnits(item)) return { ok: false, why: "Not enough tokens for a " + item.name + " (needs " + item.price + ", has " + rwFmt(units.length) + ")." };
-    return { ok: true, pid: pid, item: item, units: units, sig: parts[4].toUpperCase(), body: body };
+    if (!units.some(u => u.cc === country.code)) return { ok: false, why: "None of these tokens is a " + country.adj + " token, so this can't be a " + country.adj + " " + item.name + "." };
+    if (units.length > REWARDS.capUnits) return { ok: false, why: "More tokens than one player can earn in an event." };
+    return { ok: true, ev: ev, pid: pid, item: item, country: country, units: units, sig: parts[6].toUpperCase(), body: body };
   } catch (e) { return { ok: false, why: "Couldn't read that code." }; }
 }
 
 // ---- the real-life event where tokens are swapped for clothes ----
-function rwEventLine() { const e = REWARDS.event; return e.name + ", " + e.place + ", " + e.dateText + ", " + e.timesText; }
+function rwEventLine(ev) { return ev.name + ", " + ev.place + ", " + ev.dateText + ", " + ev.timesText; }
 // "before" (too early), "today" (event day), or "after" - judged by the player's own clock
-function rwEventStatus(now) {
-  const e = REWARDS.event, n = now || new Date(), p = e.date.split("-").map(Number);
-  const day = new Date(p[0], p[1] - 1, p[2]), next = new Date(p[0], p[1] - 1, p[2] + 1);
-  return n < day ? "before" : n < next ? "today" : "after";
+function rwEventStatus(ev, now) { const n = now || new Date(); return n < rwDayStart(ev) ? "before" : n < rwDayEnd(ev) ? "today" : "after"; }
+function rwEventMessage(ev, now) {
+  if (!ev) { const l = rwLastEvent(); return "The " + l.name + " has finished. New tokens, new places and new tasks come with our next event - keep an eye on 1odh.com!"; }
+  const s = rwEventStatus(ev, now);
+  if (s === "before") return "⏳ Too early to swap tokens for clothes! Make sure you go to the next event: " + ev.name + ", " + ev.shortDate + ", " + ev.timesText + ", " + ev.place + ".";
+  if (s === "today") return "🎉 Our stall is on TODAY (" + ev.timesText + ") at " + ev.place + "! Show your QR code there to get your clothes.";
+  return "The " + ev.name + " has finished.";
 }
-function rwEventMessage(now) {
-  const e = REWARDS.event, s = rwEventStatus(now);
-  if (s === "before") return "⏳ Too early to swap tokens for clothes! Make sure you go to the next event: " + e.name + ", " + e.shortDate + ", " + e.timesText + ", " + e.place + ".";
-  if (s === "today") return "🎉 Our stall is on TODAY (" + e.timesText + ") at " + e.place + "! Show your QR code there to get your clothes.";
-  return "The " + e.name + " has finished. Keep your tokens and QR codes safe for our next event!";
+
+// ---- the designs: every clothes item in every country's colours (drawn, so the game, the scanner and the design sheet always match) ----
+let RW_SVGID = 0;
+function rwFlagRects(c, x, y, w, h) {       // the flag as stripes inside the box x,y,w,h
+  const r = c.ratio || [1, 1, 1], tot = r[0] + r[1] + r[2]; let o = "", pos = 0;
+  for (let i = 0; i < 3; i++) { const f = r[i] / tot; o += c.dir === "v" ? "<rect x='" + (x + pos * w) + "' y='" + y + "' width='" + (f * w + 0.4) + "' height='" + h + "' fill='" + c.stripes[i] + "'/>" : "<rect x='" + x + "' y='" + (y + pos * h) + "' width='" + w + "' height='" + (f * h + 0.4) + "' fill='" + c.stripes[i] + "'/>"; pos += f; }
+  return o;
+}
+// the small flag shown beside country names (CSS-free, so it works on every phone - flag emoji don't show on Windows)
+function rwFlagSvg(code, w, h) { const c = rwCountry(code); w = w || 24; h = h || 16; return "<svg class='flag' viewBox='0 0 30 20' width='" + w + "' height='" + h + "' style='vertical-align:-3px;border-radius:3px;box-shadow:0 0 0 1.5px rgba(0,0,0,.45)'>" + rwFlagRects(c, 0, 0, 30, 20) + "</svg>"; }
+// itemId: 0 hat, 1 T-shirt, 2 hoodie, 3 sweater.  Returns an <svg> string, px wide.
+function rwGarmentSvg(itemId, code, px) {
+  const c = rwCountry(code), id = "g" + (RW_SVGID++), ink = c.ink, base = c.base, line = "rgba(0,0,0,.45)";
+  const T = (x, y, s, txt, col, w) => "<text x='" + x + "' y='" + y + "' text-anchor='middle' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='" + s + "' fill='" + col + "'" + (w ? " letter-spacing='" + w + "'" : "") + ">" + txt + "</text>";
+  const patch = (y) => "<rect x='74' y='" + y + "' width='52' height='33' rx='3' fill='#fff' opacity='.0'/><g>" + rwFlagRects(c, 76, y, 48, 31) + "</g><rect x='76' y='" + y + "' width='48' height='31' fill='none' stroke='rgba(0,0,0,.5)' stroke-width='1.5'/>";
+  let g = "";
+  if (itemId === 0) {   // cap: flag-striped crown, dark brim, "1 ODH" badge
+    const dome = "M34 120 Q34 44 100 44 Q166 44 166 120 Z";
+    g = "<clipPath id='" + id + "'><path d='" + dome + "'/></clipPath><g clip-path='url(#" + id + ")'>" + rwFlagRects(c, 30, 40, 140, 82) + "</g>"
+      + "<path d='" + dome + "' fill='none' stroke='" + line + "' stroke-width='3'/><path d='M100 44 Q86 84 90 122 M100 44 Q114 84 110 122' fill='none' stroke='rgba(0,0,0,.28)' stroke-width='2'/>"
+      + "<path d='M24 120 Q100 182 176 120 Q150 130 100 130 Q50 130 24 120 Z' fill='" + (base === "#f3efe6" ? "#14264a" : base) + "' stroke='" + line + "' stroke-width='3' stroke-linejoin='round'/>"
+      + "<circle cx='100' cy='44' r='6' fill='" + (base === "#f3efe6" ? "#14264a" : base) + "' stroke='" + line + "' stroke-width='2'/>"
+      + "<rect x='68' y='76' width='64' height='26' rx='13' fill='#14264a' stroke='#fff' stroke-width='2.5'/>" + T(100, 95, 16, "1 ODH", "#ffd54a", 1);
+  } else {
+    const shapes = {
+      1: "M68 26 Q100 52 132 26 L176 52 L156 94 L142 84 L142 178 L58 178 L58 84 L44 94 L24 52 Z",
+      2: "M64 46 L30 66 L18 156 L44 162 L54 106 L54 182 L146 182 L146 106 L156 162 L182 156 L170 66 L136 46 Q100 68 64 46 Z",
+      3: "M64 40 L28 62 L16 158 L42 164 L54 108 L54 182 L146 182 L146 108 L158 164 L184 158 L172 62 L136 40 Q100 58 64 40 Z" }[itemId];
+    g = "<path d='" + shapes + "' fill='" + base + "' stroke='" + line + "' stroke-width='3' stroke-linejoin='round'/>";
+    if (itemId === 2) g = "<path d='M68 50 Q70 6 100 6 Q130 6 132 50 Q100 74 68 50 Z' fill='" + base + "' stroke='" + line + "' stroke-width='3' stroke-linejoin='round'/><path d='M80 46 Q100 22 120 46 Q100 62 80 46 Z' fill='rgba(0,0,0,.35)'/>" + g + "<path d='M68 152 L132 152 L140 178 L60 178 Z' fill='rgba(0,0,0,.14)' stroke='" + line + "' stroke-width='2.5'/><path d='M90 58 L88 82 M110 58 L112 82' stroke='" + ink + "' stroke-width='3' stroke-linecap='round'/>";
+    if (itemId === 3) g += "<path d='M72 40 Q100 66 128 40 Q100 54 72 40 Z' fill='rgba(0,0,0,.25)'/><path d='M54 168 H146 V182 H54 Z' fill='rgba(0,0,0,.2)'/><path d='M16 150 L42 156 L40 166 L14 160 Z M184 150 L158 156 L160 166 L186 160 Z' fill='rgba(0,0,0,.2)'/>";
+    const py = itemId === 1 ? 70 : itemId === 2 ? 74 : 84, ls = c.local.length > 9 ? 8 : 11;
+    g += patch(py) + T(100, py + 54, itemId === 1 ? 21 : 19, "1 ODH", ink, 1) + T(100, py + 71, ls, c.local, ink, 1);
+  }
+  return "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' width='" + (px || 80) + "' height='" + (px || 80) + "'>" + g + "</svg>";
 }
 </script>
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
-const KEY = "weg_stall_v2";
-const blank = () => ({ claims: {}, used: {}, stock: {}, log: [] });
+const KEY = "weg_stall_v3";
+// One record per event: every event has its own key, its own tokens, its own stock and its own handed-over list.
+const blank = () => ({ claims: {}, used: {}, stock: {}, log: [], taken: {} });
+let DB = { events: {} };
+try { const j = JSON.parse(localStorage.getItem(KEY) || "null"); if (j && typeof j === "object" && j.events && typeof j.events === "object") DB = j; } catch (e) { }
+let EV = rwActiveEvent() || rwLastEvent();
 let S = blank();
-try { const j = JSON.parse(localStorage.getItem(KEY) || "null"); if (j && typeof j === "object") S = Object.assign(S, j); } catch (e) { }
-REWARDS.items.forEach(it => { if (typeof S.stock[it.id] !== "number") S.stock[it.id] = it.stock; });
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+function loadEvent(id) {
+  EV = rwEventById(id) || rwLastEvent();
+  S = DB.events[EV.id] = Object.assign(blank(), DB.events[EV.id] || {});
+  REWARDS.items.forEach(it => REWARDS.countries.forEach(c => { if (typeof S.stock[it.id + ":" + c.code] !== "number") S.stock[it.id + ":" + c.code] = it.stock; }));
+}
+loadEvent(EV.id);
+function save() { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) { } }
 function toast(t) { const d = $("toast"); d.textContent = t; d.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(() => d.style.display = "none", 2600); }
 function hhmm(iso) { const d = new Date(iso); return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
 function itemOf(id) { return REWARDS.items.find(i => i.id === id); }
@@ -10290,10 +10360,13 @@ let current = null;   // the code on screen
 function judge(text) {
   const r = rwParse(text);
   if (!r.ok) return { ok: false, why: r.why };
+  if (r.ev.id !== EV.id) return { ok: false, why: "This code is for a different event: " + r.ev.name + ", " + r.ev.dateText + ". This stall is set to " + EV.name + ", " + EV.dateText + ". Codes only work at their own event." };
   const rec = S.claims[r.sig];
   if (rec) return { ok: true, r: r, state: "given", rec: rec };
   const clash = r.units.filter(u => S.used[r.pid + ":" + u.unit] && S.used[r.pid + ":" + u.unit] !== r.sig);
   if (clash.length) { const first = S.claims[S.used[r.pid + ":" + clash[0].unit]]; return { ok: false, dup: true, r: r, clash: clash, first: first, why: "" }; }
+  const had = S.taken[r.pid] || 0;
+  if (had + r.units.length > REWARDS.capUnits) return { ok: false, r: r, why: "This player has already collected " + rwFmt(had) + " tokens' worth of clothes today, and one player can only earn " + rwFmt(REWARDS.capUnits) + " tokens in an event. Something is wrong with this code." };
   return { ok: true, r: r, state: "new" };
 }
 function handle(text) {
@@ -10301,24 +10374,24 @@ function handle(text) {
   beep(j.ok && j.state === "new"); $("result").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 function tokenLines(r) {
-  const by = {}; r.units.forEach(u => { (by[u.key] = by[u.key] || { u: u, n: 0 }).n++; });
-  return Object.keys(by).map(k => { const x = by[k]; return "<div class='tkline'><span>" + x.u.task.emoji + " " + x.u.task.name + "</span><span class='pid' style='font-size:15px;letter-spacing:2px'>#" + x.u.serial + "</span><span>" + rwFmt(x.n) + "</span></div>"; }).join("");
+  const by = {}; r.units.forEach(u => { (by[u.serial] = by[u.serial] || { u: u, n: 0 }).n++; });
+  return Object.keys(by).map(k => { const x = by[k]; return "<div class='tkline'><span>" + (x.u.n === 2 ? (x.n === 2 ? "🥇 Whole token" : "🥇 Half of a whole token") : "🥈 Half token") + "</span><span class='pid' style='font-size:15px;letter-spacing:2px'>#" + k + "</span></div>"; }).join("");
 }
 function render(j) {
   const box = $("result");
   if (!j) { box.innerHTML = ""; return; }
   if (j.dup) {
     const c = j.clash[0], f = j.first, it = f && itemOf(f.item);
-    box.innerHTML = "<div class='card'><div class='banner fail'><span style='font-size:34px'>❌</span><div>TOKEN ALREADY USED - do NOT hand anything over<small>Token " + c.task.emoji + " #" + c.serial + (j.clash.length > 1 ? " (and " + (j.clash.length - 1) + " more)" : "") + " was already handed in" + (f ? " at " + hhmm(f.t) + " for a " + it.emoji + " " + it.name : "") + ". This code is a copy, or has been tampered with.</small></div></div></div>";
+    box.innerHTML = "<div class='card'><div class='banner fail'><span style='font-size:34px'>❌</span><div>TOKEN ALREADY USED - do NOT hand anything over<small>Token #" + c.serial + (j.clash.length > 1 ? " (and " + (j.clash.length - 1) + " more)" : "") + " was already handed in" + (f ? " at " + hhmm(f.t) + " for a " + (f.cc ? rwCountry(f.cc).adj + " " : "") + it.emoji + " " + it.name : "") + ". This code is a copy, or has been tampered with.</small></div></div></div>";
     return;
   }
   if (!j.ok) { box.innerHTML = "<div class='card'><div class='banner fail'><span style='font-size:34px'>❌</span><div>Do NOT hand anything over<small>" + j.why + "</small></div></div></div>"; return; }
-  const r = j.r, it = r.item, given = j.state === "given", left = S.stock[it.id];
+  const r = j.r, it = r.item, co = r.country, given = j.state === "given", left = S.stock[it.id + ":" + co.code];
   let h = "<div class='card'><div class='banner " + (given ? "warn" : "good") + "'><span style='font-size:34px'>" + (given ? "⚠️" : "✅") + "</span><div>" + (given ? "Already handed over at " + hhmm(j.rec.t) + " - do NOT give again" : "Genuine code") + "<small>Player <span class='pid'>" + r.pid + "</span></small></div></div>";
-  h += "<div class='give'><div class='e'>" + it.emoji + "</div><div><div class='gl'>" + (given ? "They already got" : "Hand over") + "</div><div class='gn'>" + it.name + "</div></div></div>";
+  h += "<div class='give'><div class='e'>" + rwGarmentSvg(it.id, co.code, 92) + "</div><div><div class='gl'>" + (given ? "They already got" : "Hand over") + "</div><div class='gn'>" + it.name + "</div><div class='cnt'>" + rwFlagSvg(co.code, 34, 23) + " <b>" + co.name.toUpperCase() + " edition</b></div></div></div>";
   h += "<div class='tkbox'><div class='mut' style='margin-bottom:4px'>Tokens handed in (" + rwFmt(r.units.length) + ", price " + it.price + "):</div>" + tokenLines(r) + "</div>";
   if (!given) {
-    h += "<p class='mut' style='margin:10px 0 0'>Stock left: " + (left > 0 ? left : "<span class='low'>none!</span>") + "</p><div style='margin-top:10px'><button class='ok' style='width:100%' data-give='1'>✔ Give " + it.emoji + " " + it.name + "</button></div>";
+    h += "<p class='mut' style='margin:10px 0 0'>Stock left of the " + co.adj + " " + it.name + ": " + (left > 0 ? left : "<span class='low'>none!</span>") + "</p><div style='margin-top:10px'><button class='ok' style='width:100%' data-give='1'>✔ Give the " + co.adj + " " + it.name + "</button></div>";
   } else h += "<div style='margin-top:10px'><button class='alt small' data-undo='1'>Undo (it was a mistake)</button></div>";
   h += "<div style='margin-top:12px'><button class='alt' id='bNext' style='width:100%'>📷 Scan the next person</button></div></div>";
   box.innerHTML = h;
@@ -10326,40 +10399,41 @@ function render(j) {
   box.querySelectorAll("[data-undo]").forEach(b => b.onclick = () => undo(r.sig));
   const nx = $("bNext"); if (nx) nx.onclick = () => { render(null); current = null; startCam(); };
 }
-function reshow(pid, item, units) { const j = judge(rwMakeCode(pid, item, units)); current = j.ok ? j : null; render(j); }   // redraw the result card after the list changed
+function reshow(pid, item, cc, units) { const j = judge(rwMakeCode(EV, pid, item, cc, units)); current = j.ok ? j : null; render(j); }   // redraw the result card after the list changed
 function give(r) {
   const it = r.item;
   if (S.claims[r.sig]) return;
-  if (r.units.some(u => S.used[r.pid + ":" + u.unit])) { toast("A token in this code was already used!"); reshow(r.pid, it.id, r.units.map(u => u.unit)); return; }
-  if (S.stock[it.id] <= 0 && !confirm("The stall is out of " + it.name + ". Hand one over anyway?")) return;
+  if (r.units.some(u => S.used[r.pid + ":" + u.unit])) { toast("A token in this code was already used!"); reshow(r.pid, it.id, r.country.code, r.units.map(u => u.unit)); return; }
+  const sk = it.id + ":" + r.country.code;
+  if (S.stock[sk] <= 0 && !confirm("The stall is out of the " + r.country.adj + " " + it.name + ". Hand one over anyway?")) return;
   const t = new Date().toISOString();
-  S.claims[r.sig] = { pid: r.pid, item: it.id, units: r.units.map(u => u.unit), t: t };
+  S.claims[r.sig] = { pid: r.pid, item: it.id, cc: r.country.code, units: r.units.map(u => u.unit), t: t };
   r.units.forEach(u => S.used[r.pid + ":" + u.unit] = r.sig);
-  S.stock[it.id] = Math.max(0, S.stock[it.id] - 1);
-  S.log.unshift({ t: t, pid: r.pid, id: it.id, sig: r.sig, tokens: r.units.length }); save();
-  toast(it.emoji + " " + it.name + " handed over"); beep(true); reshow(r.pid, it.id, r.units.map(u => u.unit)); renderLog(); renderStock();
+  S.stock[sk] = Math.max(0, S.stock[sk] - 1); S.taken[r.pid] = (S.taken[r.pid] || 0) + r.units.length;
+  S.log.unshift({ t: t, pid: r.pid, id: it.id, cc: r.country.code, sig: r.sig, tokens: r.units.length }); save();
+  toast(it.emoji + " " + r.country.adj + " " + it.name + " handed over"); beep(true); reshow(r.pid, it.id, r.country.code, r.units.map(u => u.unit)); renderLog(); renderStock();
 }
 function undo(sig) {
   const c = S.claims[sig]; if (!c) return; const it = itemOf(c.item);
   if (!confirm("Undo: mark the " + it.name + " for " + c.pid + " as NOT handed over (and its tokens as unused)?")) return;
-  c.units.forEach(u => delete S.used[c.pid + ":" + u]); delete S.claims[sig];
-  S.stock[c.item] += 1; const k = S.log.findIndex(l => l.sig === sig); if (k >= 0) S.log.splice(k, 1); save();
-  reshow(c.pid, c.item, c.units); renderLog(); renderStock();
+  c.units.forEach(u => delete S.used[c.pid + ":" + u]); delete S.claims[sig]; S.taken[c.pid] = Math.max(0, (S.taken[c.pid] || 0) - c.units.length);
+  S.stock[c.item + ":" + c.cc] += 1; const k = S.log.findIndex(l => l.sig === sig); if (k >= 0) S.log.splice(k, 1); save();
+  reshow(c.pid, c.item, c.cc, c.units); renderLog(); renderStock();
 }
 function renderStock() {
   $("stock").innerHTML = "";
   REWARDS.items.forEach(it => {
-    const d = document.createElement("div"); d.className = "stock";
-    d.innerHTML = "<div class='e'>" + it.emoji + "</div><label for='st" + it.id + "'><b>" + it.name + "</b> <span class='mut'>(" + it.price + " token" + (it.price === 1 ? "" : "s") + ")</span></label><input type='number' min='0' id='st" + it.id + "' value='" + S.stock[it.id] + "'>";
+    const d = document.createElement("div"); d.className = "stockitem";
+    d.innerHTML = "<div class='sh'><b>" + it.emoji + " " + it.name + "</b> <span class='mut'>(" + it.price + " token" + (it.price === 1 ? "" : "s") + ")</span></div><div class='sgrid'>" + REWARDS.countries.map(c => "<label>" + rwGarmentSvg(it.id, c.code, 44) + "<span>" + rwFlagSvg(c.code, 18, 12) + " " + c.name + "</span><input type='number' min='0' data-k='" + it.id + ":" + c.code + "' value='" + S.stock[it.id + ":" + c.code] + "'></label>").join("") + "</div>";
     $("stock").appendChild(d);
-    d.querySelector("input").onchange = (e) => { S.stock[it.id] = Math.max(0, parseInt(e.target.value, 10) || 0); save(); if (current) render(current); };
+    d.querySelectorAll("input").forEach(inp => inp.onchange = (e) => { S.stock[inp.dataset.k] = Math.max(0, parseInt(e.target.value, 10) || 0); save(); if (current) render(current); });
   });
 }
 function renderLog() {
   if (!S.log.length) { $("log").innerHTML = "<p class='mut'>Nothing yet.</p>"; return; }
-  const counts = {}; let toks = 0; S.log.forEach(l => { counts[l.id] = (counts[l.id] || 0) + 1; toks += l.tokens || 0; });
-  let h = "<p><b>" + S.log.length + " handed over:</b> " + REWARDS.items.filter(i => counts[i.id]).map(i => i.emoji + " " + counts[i.id]).join(" &nbsp; ") + "<br><span class='mut'>🎫 " + rwFmt(toks) + (toks === 2 ? " token" : " tokens") + " taken in</span></p><table><tr><th>Time</th><th>Player</th><th>Item</th></tr>";
-  S.log.slice(0, 30).forEach(l => { const it = itemOf(l.id); h += "<tr><td>" + hhmm(l.t) + "</td><td class='pid' style='font-size:16px'>" + l.pid + "</td><td>" + it.emoji + " " + it.name + "</td></tr>"; });
+  const counts = {}; let toks = 0; S.log.forEach(l => { const k = l.id + ":" + (l.cc || "?"); counts[k] = (counts[k] || 0) + 1; toks += l.tokens || 0; });
+  let h = "<p><b>" + S.log.length + " handed over:</b> " + REWARDS.items.map(i => REWARDS.countries.filter(c => counts[i.id + ":" + c.code]).map(c => i.emoji + rwFlagSvg(c.code, 16, 11) + " " + counts[i.id + ":" + c.code]).join(" &nbsp; ")).filter(Boolean).join(" &nbsp;&nbsp; ") + "<br><span class='mut'>🎫 " + rwFmt(toks) + (toks === 2 ? " token" : " tokens") + " taken in</span></p><table><tr><th>Time</th><th>Player</th><th>Item</th></tr>";
+  S.log.slice(0, 30).forEach(l => { const it = itemOf(l.id); h += "<tr><td>" + hhmm(l.t) + "</td><td class='pid' style='font-size:16px'>" + l.pid + "</td><td>" + (l.cc ? rwFlagSvg(l.cc, 18, 12) + " " : "") + it.emoji + " " + it.name + "</td></tr>"; });
   $("log").innerHTML = h + "</table>" + (S.log.length > 30 ? "<p class='mut'>Showing the latest 30.</p>" : "");
 }
 
@@ -10388,7 +10462,7 @@ async function tick(now) {
       if (detector) { const c = await detector.detect(v); if (c.length) text = c[0].rawValue; }
       if (!text) { const k = Math.min(1, 720 / v.videoWidth); cvs.width = Math.round(v.videoWidth * k); cvs.height = Math.round(v.videoHeight * k); ctx.drawImage(v, 0, 0, cvs.width, cvs.height); const im = ctx.getImageData(0, 0, cvs.width, cvs.height), q = jsQR(im.data, im.width, im.height, { inversionAttempts: "dontInvert" }); if (q) text = q.data; }
     } catch (e) { }
-    if (text && /^WEG[12]:/.test(text.trim())) { stopCam(); handle(text); return; }
+    if (text && /^WEG[123]:/.test(text.trim())) { stopCam(); handle(text); return; }
     if (text && !current) { stopCam(); handle(text); return; }
   }
   requestAnimationFrame(tick);
@@ -10407,11 +10481,21 @@ $("bCheck").onclick = () => { const t = $("tCode").value.trim(); if (t) handle(t
 $("tCode").addEventListener("keydown", (e) => { if (e.key === "Enter") $("bCheck").click(); });
 
 // ---------- backup
-$("bExport").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], { type: "application/json" })); a.download = "stall-backup-" + new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-") + ".json"; document.body.appendChild(a); a.click(); a.remove(); };
-$("fImport").onchange = async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { const j = JSON.parse(await f.text()); if (!j || typeof j.claims !== "object" || typeof j.used !== "object" || !Array.isArray(j.log)) throw 0; if (!confirm("Replace what's on this phone with the backup?")) return; S = Object.assign(blank(), j); REWARDS.items.forEach(it => { if (typeof S.stock[it.id] !== "number") S.stock[it.id] = it.stock; }); save(); renderStock(); renderLog(); render(null); current = null; toast("Backup loaded"); } catch (err) { toast("That isn't a stall backup file"); } };
-$("bReset").onclick = () => { if (confirm("Clear the whole handed-over list, forget every token and reset the stock? This can't be undone.") && confirm("Really clear everything?")) { S = blank(); REWARDS.items.forEach(it => S.stock[it.id] = it.stock); save(); renderStock(); renderLog(); render(null); current = null; } };
-renderStock(); renderLog();
-window.__stall = { handle: handle, S: () => S, judge: judge };
+$("bExport").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(DB, null, 1)], { type: "application/json" })); a.download = "stall-backup-" + new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-") + ".json"; document.body.appendChild(a); a.click(); a.remove(); };
+$("fImport").onchange = async (e) => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; try { const j = JSON.parse(await f.text()); if (!j || typeof j.events !== "object") throw 0; Object.keys(j.events).forEach(k => { const v = j.events[k]; if (!v || typeof v.claims !== "object" || typeof v.used !== "object" || !Array.isArray(v.log)) throw 0; }); if (!confirm("Replace what's on this phone with the backup?")) return; DB = j; loadEvent(EV.id); save(); refreshAll(); toast("Backup loaded"); } catch (err) { toast("That isn't a stall backup file"); } };
+$("bReset").onclick = () => { if (confirm("Clear the handed-over list for " + EV.name + " (" + EV.shortDate + "), forget its tokens and reset its stock? This can't be undone.") && confirm("Really clear this event?")) { delete DB.events[EV.id]; loadEvent(EV.id); save(); refreshAll(); } };
+// ---------- which event
+function refreshAll() { renderEvent(); renderStock(); renderLog(); render(null); current = null; }
+function renderEvent() {
+  const sel = $("evSel"); sel.innerHTML = "";
+  REWARDS.events.forEach(e => { const o = document.createElement("option"); o.value = e.id; o.textContent = e.name + " - " + e.shortDate; if (e.id === EV.id) o.selected = true; sel.appendChild(o); });
+  const st = rwEventStatus(EV), act = rwActiveEvent();
+  $("hdrEv").textContent = EV.name + " · " + EV.shortDate;
+  $("evNote").innerHTML = (st === "today" ? "✅ This is today's event." : st === "before" ? "⏳ This event hasn't happened yet." : "⚠️ This event has finished.") + (act && act.id !== EV.id ? " (The next event is <b>" + act.name + ", " + act.shortDate + "</b>.)" : "") + " Each event has its own tokens, stock and handed-over list. A code from another event is refused.";
+}
+$("evSel").onchange = (e) => { loadEvent(e.target.value); save(); refreshAll(); };
+renderEvent(); renderStock(); renderLog();
+window.__stall = { handle: handle, S: () => S, DB: () => DB, EV: () => EV, judge: judge, setEvent: (id) => { loadEvent(id); save(); refreshAll(); } };
 </script>
 </body>
 </html>
